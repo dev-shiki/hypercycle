@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.log
+*.exe
+*.out
+*.test
+.env
+.env.*
