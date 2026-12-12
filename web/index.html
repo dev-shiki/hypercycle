@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYPERCYCLE // Unified Multilateral Netting &amp; RTGS Clearinghouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --panel: #111111;
+      --panel-2: #171717;
+      --line: #262626;
+      --line-strong: #3F3F3F;
+      --text: #F2F2F0;
+      --muted: #9A9A93;
+      --lime: #C8FF00;
+      --amber: #FF9F1C;
+      --danger: #FF5A5F;
+      --disp: "Space Grotesk", -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Industrial top header: 0px radius brutalism */
+    .topbar {
+      min-height: 52px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      min-width: 0;
+    }
+    .brand h1 {
+      font-family: var(--disp);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .slash { color: var(--lime); }
+    .chip {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-left: 1px solid var(--line);
+      padding-left: 14px;
+    }
+    .chip strong { color: var(--lime); font-weight: 600; }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 8px 12px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s, border-color 0.1s;
+    }
+    button:hover { border-color: var(--text); background: var(--panel-2); }
+    button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.lime {
+      background: var(--lime);
+      color: #0A0A0A;
+      border-color: var(--lime);
+    }
+    button.lime:hover { background: #D9FF4D; border-color: #D9FF4D; }
+    button.amber {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    button.amber:hover { background: var(--amber); color: #0A0A0A; }
+
+    /* Clearinghouse summary bar */
+    .protocol-bar {
+      background: #0D0F0A;
+      border-bottom: 1px solid var(--line);
+      border-left: 3px solid var(--lime);
+      padding: 11px 24px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 20px;
+      flex-wrap: wrap;
+    }
+    .protocol-note {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.55;
+      max-width: 1140px;
+    }
+    .protocol-note strong {
+      color: var(--lime);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .hash-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .hash-tag span { color: var(--lime); }
+
+    /* Full-width KPI Ledger Band */
+    .kpi-band {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    @media (max-width: 860px) { .kpi-band { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-cell {
+      padding: 16px 24px;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+    .kpi-cell:last-child { border-right: none; }
+    @media (max-width: 860px) {
+      .kpi-cell:nth-child(2) { border-right: none; }
+      .kpi-cell:nth-child(1), .kpi-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+    }
+    .kpi-cell .k {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .kpi-cell .v {
+      font-family: var(--disp);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+    .kpi-cell .v.lime { color: var(--lime); }
+    .kpi-cell .v.amber { color: var(--amber); }
+    .kpi-cell .sub { font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+    /* Main Asymmetric Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) 460px;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 1120px) { .workspace { grid-template-columns: 1fr; } }
+
+    .canvas-pane {
+      padding: 22px 24px;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (max-width: 1120px) { .canvas-pane { border-right: none; border-bottom: 1px solid var(--line); } }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pane-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text);
+    }
+    .pane-meta { font-size: 11px; color: var(--muted); }
+
+    .svg-frame {
+      border: 1px solid var(--line);
+      background: #07090D;
+      padding: 6px;
+    }
+    .svg-frame img { width: 100%; height: auto; display: block; }
+
+    .links-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px 18px;
+      flex-wrap: wrap;
+    }
+    .links-row a, .tbl-link {
+      font-size: 11px;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 1px;
+    }
+    .links-row a:hover, .tbl-link:hover { color: var(--lime); border-color: var(--lime); }
+    .tbl-link { color: var(--lime); border-bottom-color: rgba(200, 255, 0, 0.4); }
+
+    /* Right Tabbed Execution Console */
+    .console-pane {
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+    .mode-tabs button {
+      border: none;
+      border-right: 1px solid var(--line);
+      padding: 13px 10px;
+      color: var(--muted);
+      background: var(--bg);
+      font-size: 10px;
+    }
+    .mode-tabs button:last-child { border-right: none; }
+    .mode-tabs button.active {
+      background: var(--panel);
+      color: var(--lime);
+      box-shadow: inset 0 -2px 0 var(--lime);
+    }
+    .console-body {
+      padding: 16px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .sec-kicker {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .sec-kicker span { color: var(--lime); }
+    .sec-kicker span.amber { color: var(--amber); }
+
+    label {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 9px;
+    }
+    input:focus { outline: none; border-color: var(--lime); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
+    .sub-strip {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+    }
+    .inline-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+    .inline-row input { margin-bottom: 0; }
+
+    .rtgs-status-pill {
+      padding: 8px 10px;
+      margin-bottom: 11px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .rtgs-status-pill.ready {
+      background: rgba(200, 255, 0, 0.1);
+      border-color: rgba(200, 255, 0, 0.55);
+      color: var(--lime);
+    }
+    .rtgs-status-pill.warn {
+      background: rgba(255, 159, 28, 0.1);
+      border-color: rgba(255, 159, 28, 0.5);
+      color: var(--amber);
+    }
+    .rtgs-status-sub {
+      display: block;
+      margin-top: 3px;
+      font-weight: 400;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0.02em;
+    }
+
+    .fee-banner {
+      padding: 6px 10px;
+      margin-bottom: 9px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    .fee-banner strong { color: var(--amber); font-weight: 600; }
+
+    pre#tx-log {
+      margin-top: auto;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 76px;
+    }
+    pre#tx-log.err { border-color: var(--danger); color: #FF999C; }
+
+    /* Unified Full-Width Ledger Bands */
+    .ledger-band {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ledger-band:last-of-type {
+      border-bottom: none;
+    }
+
+    @media (max-width: 640px) {
+      .topbar, .protocol-bar { padding: 10px 16px; }
+      .chip { border-left: none; padding-left: 0; }
+      .kpi-cell { padding: 14px 16px; }
+      .kpi-cell .v { font-size: 22px; }
+      .canvas-pane, .console-body, .ledger-band { padding: 16px; }
+      .grid-2, .inline-row { grid-template-columns: 1fr; }
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left;
+      padding: 8px 8px;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    td { padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tr:hover td { background: var(--panel-2); }
+    tr.in-rtgs-cycle td { background: rgba(255, 159, 28, 0.05); }
+    th.num, td.num { text-align: right; }
+
+    .id-pick {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .id-pick:hover {
+      color: var(--lime);
+      background: none;
+      text-decoration: underline;
+    }
+
+    .tag-net {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(200, 255, 0, 0.13);
+      color: var(--lime);
+      border: 1px solid rgba(200, 255, 0, 0.45);
+    }
+    .tag-rtgs {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255, 159, 28, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(255, 159, 28, 0.48);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>HYPERCYCLE <span class="slash">//</span></h1>
+      <div class="chip"><strong>r/nym-hypercycle327/hypercycle</strong> | onyx-1</div>
+      <div class="chip" id="rpc-status">CONNECTING...</div>
+    </div>
+    <div class="actions">
+      <button id="btn-refresh" type="button">Sync RPC</button>
+      <button id="btn-adena" class="lime" type="button">Connect Adena</button>
+    </div>
+  </header>
+
+  <section class="protocol-bar" aria-label="Clearing overview">
+    <p class="protocol-note">
+      <strong>Multilateral Netting &amp; RTGS Settlement:</strong>
+      Extinguish closed invoice cycles (A -&gt; B -&gt; C -&gt; A) with 0 GNOT cash, sweep funded DAG payables from reserves, and settle cash-delivery (RTGS) rings via Continuum Flash Loans.
+    </p>
+    <div class="hash-tag">Parallax Audit #2 <span>SHA256: 02c57e99..d3ff</span></div>
+  </section>
+
+  <section class="kpi-band">
+    <div class="kpi-cell">
+      <div class="k">Cumulative Cleared</div>
+      <div class="v lime" id="k-cleared">--</div>
+      <div class="sub" id="k-cleared-sub">Unified NET + RTGS volume extinguished</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="k">Peak Compression</div>
+      <div class="v" id="k-comp">--</div>
+      <div class="sub" id="k-comp-sub">Cycle cancellation efficiency across epochs</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="k">Continuum Flash Bridged</div>
+      <div class="v lime" id="k-flash">--</div>
+      <div class="sub" id="k-flash-sub">Atomic continuum.Flash RTGS liquidity</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="k">Real ugnot Settled</div>
+      <div class="v amber" id="k-ugnot">--</div>
+      <div class="sub" id="k-ugnot-sub">Direct bank transfers from reserves</div>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <section class="canvas-pane">
+      <div>
+        <div class="pane-head">
+          <span class="pane-title">Unified Multilateral Chord Graph (NET + RTGS)</span>
+          <span class="pane-meta" id="svg-meta">Base64 SVG via p/nt/svg/v0</span>
+        </div>
+        <div class="svg-frame" id="svg-box">Fetching live Base64 SVG from onyx-1...</div>
+      </div>
+      <div class="links-row">
+        <a href="https://onyx.testnets.gno.land/r/nym-hypercycle327/hypercycle" target="_blank" rel="noreferrer">gnoweb: r/nym-hypercycle327/hypercycle</a>
+        <a href="https://onyx.testnets.gno.land/r/nym-hypercycle327/hypercycle:agent" target="_blank" rel="noreferrer">gnomcp Feed (:agent)</a>
+        <a href="https://onyx.testnets.gno.land/p/nym-hypercycle327/flow" target="_blank" rel="noreferrer">Solver: p/nym-hypercycle327/flow</a>
+        <a href="https://onyx.testnets.gno.land/r/nym-continuum418/continuum:vault/1" target="_blank" rel="noreferrer">Continuum Vault #1</a>
+        <a href="https://onyx.testnets.gno.land/r/nym-parallax804/parallax" target="_blank" rel="noreferrer">Parallax Audit #2</a>
+      </div>
+    </section>
+
+    <aside class="console-pane">
+      <div class="mode-tabs">
+        <button id="tab-net" class="active" type="button">01 // NET BARTER &amp; RESERVES</button>
+        <button id="tab-flash" type="button">02 // RTGS CYCLE &amp; FLASH BRIDGE</button>
+      </div>
+      <div class="console-body">
+        <div class="pane-head" style="margin-bottom:0;">
+          <span class="pane-title">Execution Terminal</span>
+          <span class="pane-meta" id="wallet">NOT CONNECTED</span>
+        </div>
+
+        <div id="panel-net" class="tab-panel active">
+          <div class="sec-kicker"><span>STAGE 1 //</span> BOOK-ENTRY NETTING ($0 CASH)</div>
+          <label for="in-cred">Creditor Address (Continuum Vault #1 default)</label>
+          <input id="in-cred" value="g12wkajez90upcur7tnywl9nt7rs4dth8cdxpjqh" placeholder="g12wkajez90upcur7tnywl9nt7rs4dth8cdxpjqh" spellcheck="false" />
+          <div class="grid-2">
+            <div>
+              <label for="in-amt">Amount (ugnot-eq, min 100)</label>
+              <input id="in-amt" type="number" value="2000" min="100" step="1" />
+            </div>
+            <div>
+              <label for="in-memo">Invoice Memo (max 120)</label>
+              <input id="in-memo" value="DAO invoice" maxlength="120" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-post" type="button">PostObligation</button>
+            <button id="btn-settle" class="lime" type="button">SettleCycles ($0 Cash)</button>
+            <button id="btn-seed-net" type="button">SeedMultilateralGraph</button>
+          </div>
+
+          <div class="sub-strip">
+            <div class="sec-kicker"><span>RESERVES //</span> RESIDUAL DAG SWEEP</div>
+            <div class="inline-row">
+              <div>
+                <label for="in-res">Amount (ugnot)</label>
+                <input id="in-res" type="number" value="2500" min="1" step="1" />
+              </div>
+              <div class="btn-row" style="margin-top:0;">
+                <button id="btn-reserve" class="amber" type="button">DepositReserve</button>
+                <button id="btn-withdraw" type="button">WithdrawReserve</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-strip">
+            <div class="sec-kicker"><span>CANCEL //</span> UNSETTLED NET OR RTGS + BOUNTY REFUND</div>
+            <div class="inline-row">
+              <div>
+                <label for="in-ob-id">Obligation ID</label>
+                <input id="in-ob-id" type="number" value="11" min="1" step="1" />
+              </div>
+              <div class="btn-row" style="margin-top:0;">
+                <button id="btn-cancel-ob" class="amber" type="button">CancelObligation</button>
+                <button id="btn-copy-cli" type="button">Copy gnokey CLI</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-flash" class="tab-panel">
+          <div id="rtgs-cycle-pill" class="rtgs-status-pill">
+            SYNCING UNIFIED MULTIGRAPH...
+          </div>
+
+          <div class="sec-kicker"><span class="amber">RTGS INVOICE //</span> POST CASH-SETTLED EDGE</div>
+          <label for="in-rtgs-cred">RTGS Creditor Address</label>
+          <input id="in-rtgs-cred" value="g12wkajez90upcur7tnywl9nt7rs4dth8cdxpjqh" placeholder="g12wkajez90upcur7tnywl9nt7rs4dth8cdxpjqh" spellcheck="false" />
+          <div class="grid-2">
+            <div>
+              <label for="in-rtgs-amt">RTGS Amount (100 - 10^12)</label>
+              <input id="in-rtgs-amt" type="number" value="10000" min="100" max="1000000000000" step="1" />
+            </div>
+            <div>
+              <label for="in-rtgs-memo">RTGS Memo (max 120)</label>
+              <input id="in-rtgs-memo" value="Strict RTGS invoice" maxlength="120" />
+            </div>
+          </div>
+          <div class="fee-banner" id="rtgs-fee-preview">
+            Auto-escrowed 5 bps flash bounty: <strong>5 ugnot</strong> (-send 5ugnot)
+          </div>
+          <div class="btn-row">
+            <button id="btn-post-rtgs" class="amber" type="button">PostCashObligation (5 ugnot)</button>
+            <button id="btn-copy-cli-rtgs" type="button">Copy Invoice CLI</button>
+          </div>
+
+          <div class="sub-strip">
+            <div class="sec-kicker"><span>FLASH BRIDGE //</span> EXTRACT &amp; CLEAR RTGS CYCLE</div>
+            <div class="inline-row">
+              <div>
+                <label for="in-vault-id">Vault ID</label>
+                <input id="in-vault-id" type="number" value="1" min="1" step="1" />
+              </div>
+              <button id="btn-flash" class="lime" type="button">FlashBridgeCycle(1)</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button id="btn-seed-rtgs" class="amber" type="button">SeedRTGSDeadlock (5 ugnot)</button>
+              <button id="btn-copy-cli-flash" type="button">Copy gnokey CLI</button>
+            </div>
+          </div>
+        </div>
+
+        <pre id="tx-log">READY // Connect Adena on onyx-1 or click "Copy gnokey CLI" to generate exact commands.</pre>
+      </div>
+    </aside>
+  </div>
+
+  <section class="ledger-band">
+    <div class="pane-head">
+      <span class="pane-title">Active Multilateral Obligations (Unified NET + RTGS Graph)</span>
+      <span class="pane-meta" id="ob-count">0 active edges</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Mode</th>
+            <th>From</th>
+            <th>To</th>
+            <th class="num">Amount</th>
+            <th class="num">Bounty</th>
+            <th>Memo</th>
+          </tr>
+        </thead>
+        <tbody id="ob-rows">
+          <tr><td colspan="7" style="color:var(--muted);">Loading unified multilateral obligations from onyx-1...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ledger-band">
+    <div class="pane-head">
+      <span class="pane-title">Clearing Epochs (NET-BARTER &amp; FLASH-RTGS History)</span>
+      <span class="pane-meta" id="epoch-count">0 epochs</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Epoch</th>
+            <th class="num">Height</th>
+            <th>Mode</th>
+            <th class="num">Gross</th>
+            <th class="num">Cleared</th>
+            <th class="num">Reserves Paid</th>
+            <th class="num">Flash Principal</th>
+            <th class="num">Flash Fee</th>
+            <th class="num">Vault</th>
+          </tr>
+        </thead>
+        <tbody id="epoch-rows">
+          <tr><td colspan="9" style="color:var(--muted);">Loading clearing epochs from onyx-1...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    const RPC = "https://rpc.onyx.testnets.gno.land:443";
+    const GNOWEB_ORIGIN = "https://onyx.testnets.gno.land";
+    const PKG = "gno.land/r/nym-hypercycle327/hypercycle";
+    const DEFAULT_GAS_FEE = 200000;
+    const DEFAULT_GAS_WANTED = 35000000;
+    const FLASH_GAS_WANTED = 50000000;
+    const MAX_FLASH_GAP = 1000000000000;
+    const BECH32_G1_RE = /^g1[02-9ac-hj-np-z]{38}$/;
+
+    let connectedSigner = "";
+    let hasLoadedState = false;
+    let detectedRtgsCycle = null;
+
+    function safeText(val) {
+      const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return String(val ?? "").replace(/[&<>"']/g, ch => map[ch]);
+    }
+
+    function fmtInt(val) {
+      return Number(val).toLocaleString("en-US");
+    }
+
+    function bytesToHex(utf8Text) {
+      const octets = new TextEncoder().encode(utf8Text);
+      let out = "0x";
+      for (let i = 0; i < octets.length; i++) {
+        out += octets[i].toString(16).padStart(2, "0");
+      }
+      return out;
+    }
+
+    async function fetchRealmAbci(queryPath, payload) {
+      const endpoint = `${RPC}/abci_query?path="${encodeURIComponent(queryPath)}"&data=${bytesToHex(payload)}`;
+      const response = await fetch(endpoint);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const envelope = await response.json();
+      const encoded = envelope?.result?.response?.ResponseBase?.Data;
+      if (!encoded) {
+        const abciErr = envelope?.result?.response?.ResponseBase?.Error;
+        throw new Error(abciErr ? String(abciErr) : "Empty ABCI Data payload");
+      }
+      const binary = atob(encoded);
+      const buf = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        buf[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(buf);
+    }
+
+    function calcFlashMinFee(amountUgnot) {
+      return Math.max(1, Math.ceil((amountUgnot * 5) / 10000));
+    }
+
+    function setLog(msg, isError = false) {
+      const box = document.getElementById("tx-log");
+      box.textContent = msg;
+      box.classList.toggle("err", Boolean(isError));
+    }
+
+    function cleanCellText(raw) {
+      return String(raw ?? "")
+        .trim()
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/`/g, "")
+        .replace(/\*\*/g, "");
+    }
+
+    function parseVaultCell(raw) {
+      const trimmed = String(raw ?? "").trim();
+      const linkMatch = trimmed.match(/^\[([^\]]+)\]\((\/r\/[A-Za-z0-9_./:-]+)\)$/);
+      if (linkMatch) {
+        return { label: linkMatch[1], href: GNOWEB_ORIGIN + linkMatch[2] };
+      }
+      return { label: cleanCellText(trimmed), href: "" };
+    }
+
+    // Mirrors p/flow.FindFirstCycle (deterministic insertion-order 3-color DFS on active RTGS edges).
+    function detectFirstRTGSCycle(obligations) {
+      const rtgsEdges = obligations.filter(
+        o => o.mode === "RTGS" && o.numAmount > 0 && o.from && o.to && o.from !== o.to
+      );
+      if (rtgsEdges.length < 2) return null;
+
+      const adj = new Map();
+      const nodes = [];
+      for (let i = 0; i < rtgsEdges.length; i++) {
+        const e = rtgsEdges[i];
+        if (!adj.has(e.from)) {
+          adj.set(e.from, []);
+          nodes.push(e.from);
+        }
+        if (!adj.has(e.to)) {
+          adj.set(e.to, []);
+          nodes.push(e.to);
+        }
+        adj.get(e.from).push(i);
+      }
+
+      const state = new Map();
+      const stackNodes = [];
+      const stackEdges = [];
+
+      function dfs(u) {
+        state.set(u, 1);
+        stackNodes.push(u);
+        const outgoing = adj.get(u) || [];
+        for (const ei of outgoing) {
+          const v = rtgsEdges[ei].to;
+          const vState = state.get(v) || 0;
+          if (vState === 1) {
+            const startPos = stackNodes.indexOf(v);
+            if (startPos >= 0) {
+              const cyc = stackEdges.slice(startPos);
+              cyc.push(ei);
+              return cyc;
+            }
+          } else if (vState === 0) {
+            stackEdges.push(ei);
+            const found = dfs(v);
+            if (found) return found;
+            stackEdges.pop();
+          }
+        }
+        stackNodes.pop();
+        state.set(u, 2);
+        return null;
+      }
+
+      for (const u of nodes) {
+        if ((state.get(u) || 0) === 0) {
+          const cyc = dfs(u);
+          if (cyc && cyc.length >= 2) {
+            let bottleneck = rtgsEdges[cyc[0]].numAmount;
+            let availBounty = 0;
+            const edgeIds = [];
+            const idSet = new Set();
+            for (const idx of cyc) {
+              const edge = rtgsEdges[idx];
+              if (edge.numAmount < bottleneck) bottleneck = edge.numAmount;
+              availBounty += edge.numBounty;
+              edgeIds.push(edge.id);
+              idSet.add(edge.numId);
+            }
+            const minFee = calcFlashMinFee(bottleneck);
+            return {
+              legs: cyc.length,
+              edgeIds,
+              idSet,
+              bottleneck,
+              clearedSum: bottleneck * cyc.length,
+              availBounty,
+              minFee,
+              feeReady: availBounty >= minFee
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    function decodeSvgTelemetry(svgUri) {
+      if (!svgUri) return { peakComp: "", netCleared: null };
+      const commaIdx = svgUri.indexOf(",");
+      if (commaIdx < 0) return { peakComp: "", netCleared: null };
+      try {
+        const rawSvg = atob(svgUri.slice(commaIdx + 1));
+        const compMatch = rawSvg.match(/Peak Compr:\s*([0-9]+\.[0-9]+)%/);
+        const netMatch = rawSvg.match(/\$0-Cash Netted:\s*(\d+)/);
+        return {
+          peakComp: compMatch ? `${parseFloat(compMatch[1]).toFixed(2)}%` : "",
+          netCleared: netMatch ? Number(netMatch[1]) : null
+        };
+      } catch (_) {
+        return { peakComp: "", netCleared: null };
+      }
+    }
+
+    function parseClearingRender(markdown) {
+      const svgMatch = markdown.match(/data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+/);
+      const heightMatch = markdown.match(/\*\*Block Height:\*\*\s*`(\d+)`/);
+      const activeMatch = markdown.match(/\*\*Active Edges:\*\*\s*`(\d+)`(?:\s*\(NET:\s*`(\d+)`,\s*RTGS:\s*`(\d+)`\))?/);
+      const cumMatch = markdown.match(/\*\*Cumulative Cleared:\*\*\s*`(\d+)`/);
+      const ugnotMatch = markdown.match(/\*\*Real ugnot Settled:\*\*\s*`(\d+)`/);
+      const flashMatch = markdown.match(/\*\*Continuum Flash Bridged:\*\*\s*`(\d+)`(?:\s*\(fees\s*`(\d+)\s*ugnot`\))?/);
+      const bountyMatch = markdown.match(/\*\*Escrowed Bounties:\*\*\s*`(\d+)\s*ugnot`/);
+
+      const obligations = [];
+      const epochs = [];
+      let section = "";
+
+      for (const line of markdown.split("\n")) {
+        if (line.startsWith("## Active Multilateral Obligations")) { section = "obligations"; continue; }
+        if (line.startsWith("## Clearing Epochs")) { section = "epochs"; continue; }
+        if (!line.startsWith("|")) continue;
+
+        const rawCols = line.split("|").slice(1, -1);
+        if (rawCols.length === 0) continue;
+        const firstToken = cleanCellText(rawCols[0]);
+        if (!/^#\d+$/.test(firstToken)) continue;
+
+        if (section === "obligations" && rawCols.length >= 7) {
+          const modeText = cleanCellText(rawCols[1]).toUpperCase();
+          const numAmount = parseInt(cleanCellText(rawCols[4]).replace(/[^0-9-]/g, ""), 10) || 0;
+          const numBounty = parseInt(cleanCellText(rawCols[5]).replace(/[^0-9-]/g, ""), 10) || 0;
+          obligations.push({
+            id: firstToken,
+            numId: parseInt(firstToken.slice(1), 10),
+            mode: modeText === "RTGS" ? "RTGS" : "NET",
+            from: cleanCellText(rawCols[2]),
+            to: cleanCellText(rawCols[3]),
+            numAmount,
+            numBounty,
+            memo: cleanCellText(rawCols.slice(6).join("|"))
+          });
+        } else if (section === "epochs" && rawCols.length >= 9) {
+          const grossNum = parseInt(cleanCellText(rawCols[3]).replace(/[^0-9-]/g, ""), 10) || 0;
+          const clearedNum = parseInt(cleanCellText(rawCols[4]).replace(/[^0-9-]/g, ""), 10) || 0;
+          const paidNum = parseInt(cleanCellText(rawCols[5]).replace(/[^0-9-]/g, ""), 10) || 0;
+          const flashPrinNum = parseInt(cleanCellText(rawCols[6]).replace(/[^0-9-]/g, ""), 10) || 0;
+          const flashFeeNum = parseInt(cleanCellText(rawCols[7]).replace(/[^0-9-]/g, ""), 10) || 0;
+          const vaultInfo = parseVaultCell(rawCols[8]);
+          epochs.push({
+            id: firstToken,
+            height: cleanCellText(rawCols[1]),
+            mode: cleanCellText(rawCols[2]).toUpperCase(),
+            grossNum,
+            clearedNum,
+            paidNum,
+            flashPrinNum,
+            flashFeeNum,
+            vaultLabel: vaultInfo.label,
+            vaultHref: vaultInfo.href
+          });
+        }
+      }
+
+      const svgUri = svgMatch ? svgMatch[0] : "";
+      const svgStats = decodeSvgTelemetry(svgUri);
+
+      let maxEpochBps = 0;
+      let maxNetBps = 0;
+      for (const ep of epochs) {
+        if (ep.grossNum > 0 && ep.clearedNum > 0) {
+          const bps = Math.min(10000, Math.floor((ep.clearedNum * 10000) / ep.grossNum));
+          if (bps > maxEpochBps) maxEpochBps = bps;
+          if (ep.mode === "NET-BARTER" && bps > maxNetBps) maxNetBps = bps;
+        }
+      }
+
+      const peakComp = svgStats.peakComp || `${(maxEpochBps / 100).toFixed(2)}%`;
+      const netPeakComp = maxNetBps > 0 ? `${(maxNetBps / 100).toFixed(2)}%` : "0.00%";
+      const activeNet = activeMatch && activeMatch[2] !== undefined
+        ? Number(activeMatch[2])
+        : obligations.filter(o => o.mode === "NET").length;
+      const activeRtgs = activeMatch && activeMatch[3] !== undefined
+        ? Number(activeMatch[3])
+        : obligations.filter(o => o.mode === "RTGS").length;
+
+      return {
+        svgUri,
+        blockHeight: heightMatch ? Number(heightMatch[1]) : 0,
+        activeEdges: activeMatch ? Number(activeMatch[1]) : obligations.length,
+        activeNet,
+        activeRtgs,
+        cumCleared: cumMatch ? fmtInt(cumMatch[1]) : "0",
+        netCleared: svgStats.netCleared !== null ? fmtInt(svgStats.netCleared) : null,
+        peakComp,
+        netPeakComp,
+        flashBridged: flashMatch ? `${fmtInt(flashMatch[1])} ugnot` : "0 ugnot",
+        flashFees: flashMatch && flashMatch[2] ? `${fmtInt(flashMatch[2])} ugnot` : "0 ugnot",
+        escrowedBounties: bountyMatch ? `${fmtInt(bountyMatch[1])} ugnot` : "0 ugnot",
+        ugnotSettled: ugnotMatch ? `${fmtInt(ugnotMatch[1])} ugnot` : "0 ugnot",
+        obligations,
+        epochs,
+        rtgsCycle: detectFirstRTGSCycle(obligations)
+      };
+    }
+
+    function updateFlashButtonLabel() {
+      const vaultVal = parseInt(document.getElementById("in-vault-id").value, 10);
+      const btn = document.getElementById("btn-flash");
+      if (Number.isInteger(vaultVal) && vaultVal >= 1) {
+        btn.textContent = `FlashBridgeCycle(${vaultVal})`;
+      } else {
+        btn.textContent = "FlashBridgeCycle(1)";
+      }
+    }
+
+    function updateRtgsBountyPreview() {
+      const amt = parseInt(document.getElementById("in-rtgs-amt").value, 10);
+      const banner = document.getElementById("rtgs-fee-preview");
+      const postBtn = document.getElementById("btn-post-rtgs");
+      if (!Number.isInteger(amt) || amt < 100 || amt > MAX_FLASH_GAP) {
+        banner.innerHTML = `Enter RTGS Amount between <strong>100</strong> and <strong>1,000,000,000,000</strong> ugnot (5 bps fee floor = 1 ugnot)`;
+        postBtn.textContent = "PostCashObligation";
+        return;
+      }
+      const minFee = calcFlashMinFee(amt);
+      banner.innerHTML = `Auto-escrowed 5 bps flash bounty: <strong>${fmtInt(minFee)} ugnot</strong> (-send ${minFee}ugnot)`;
+      postBtn.textContent = `PostCashObligation (${fmtInt(minFee)} ugnot)`;
+    }
+
+    function renderRtgsCyclePill(cyc, activeRtgsCount) {
+      const pill = document.getElementById("rtgs-cycle-pill");
+      if (!cyc) {
+        pill.className = "rtgs-status-pill warn";
+        pill.innerHTML = `NO ACTIVE RTGS CYCLE (${activeRtgsCount} RTGS EDGE${activeRtgsCount === 1 ? "" : "S"})` +
+          `<span class="rtgs-status-sub">Click SeedRTGSDeadlock (5 ugnot) or post a closing RTGS edge to arm FlashBridgeCycle.</span>`;
+        return;
+      }
+      const chainLabel = cyc.edgeIds.join("->");
+      if (cyc.feeReady) {
+        pill.className = "rtgs-status-pill ready";
+        pill.innerHTML = `LIVE RTGS RING READY: ${cyc.legs} LEGS (${safeText(chainLabel)}) | ${fmtInt(cyc.bottleneck)} UGNOT` +
+          `<span class="rtgs-status-sub">flow.FindFirstCycle clears ${fmtInt(cyc.clearedSum)} gross via Continuum Flash | Escrowed bounty: ${fmtInt(cyc.availBounty)} ugnot</span>`;
+      } else {
+        pill.className = "rtgs-status-pill warn";
+        pill.innerHTML = `RTGS RING BOUNTY DEFICIT: ${cyc.legs} LEGS (${safeText(chainLabel)}) | ${cyc.availBounty}/${cyc.minFee} UGNOT` +
+          `<span class="rtgs-status-sub">Cycle needs >= ${fmtInt(cyc.minFee)} ugnot total bounty across legs for Continuum 5 bps flash fee.</span>`;
+      }
+    }
+
+    async function syncClearinghouse() {
+      const statusChip = document.getElementById("rpc-status");
+      statusChip.textContent = "QUERYING ONYX-1...";
+      try {
+        const md = await fetchRealmAbci("vm/qrender", `${PKG}:`);
+        const d = parseClearingRender(md);
+
+        if (d.svgUri) {
+          document.getElementById("svg-box").innerHTML = `<img src="${d.svgUri}" alt="Hypercycle Unified Multilateral Netting and RTGS Chord Graph" />`;
+        }
+        if (d.blockHeight > 0) {
+          document.getElementById("svg-meta").textContent = `Height #${fmtInt(d.blockHeight)} | Base64 SVG via p/nt/svg/v0`;
+          statusChip.textContent = `LIVE | ONYX-1 | H #${fmtInt(d.blockHeight)}`;
+        } else {
+          statusChip.textContent = "LIVE | ONYX-1";
+        }
+
+        document.getElementById("k-cleared").textContent = d.cumCleared;
+        const netPrefix = d.netCleared ? `$0-cash netted: ${d.netCleared} | ` : "";
+        document.getElementById("k-cleared-sub").textContent = `${netPrefix}Active: ${d.activeEdges} (NET: ${d.activeNet}, RTGS: ${d.activeRtgs})`;
+
+        document.getElementById("k-comp").textContent = d.peakComp;
+        document.getElementById("k-comp-sub").textContent = `NET barter peak: ${d.netPeakComp} | ${d.epochs.length} clearing epoch(s)`;
+
+        document.getElementById("k-flash").textContent = d.flashBridged;
+        document.getElementById("k-flash-sub").textContent = `LP flash fees: ${d.flashFees} | Escrowed bounties: ${d.escrowedBounties}`;
+
+        document.getElementById("k-ugnot").textContent = d.ugnotSettled;
+
+        detectedRtgsCycle = d.rtgsCycle;
+        hasLoadedState = true;
+        renderRtgsCyclePill(d.rtgsCycle, d.activeRtgs);
+
+        if (d.obligations.length > 0 && document.activeElement !== document.getElementById("in-ob-id")) {
+          const ownEdge = connectedSigner ? d.obligations.find(r => r.from === connectedSigner) : null;
+          const pick = ownEdge || d.obligations[d.obligations.length - 1];
+          if (pick && Number.isInteger(pick.numId) && pick.numId > 0) {
+            document.getElementById("in-ob-id").value = String(pick.numId);
+          }
+        }
+
+        const cycIds = d.rtgsCycle ? d.rtgsCycle.idSet : new Set();
+        document.getElementById("ob-count").textContent = `${d.obligations.length} active (NET: ${d.activeNet}, RTGS: ${d.activeRtgs}) | Escrowed: ${d.escrowedBounties}`;
+        document.getElementById("ob-rows").innerHTML = d.obligations.map(o => {
+          const modeCls = o.mode === "RTGS" ? "tag-rtgs" : "tag-net";
+          const amtCls = o.mode === "RTGS" ? "var(--amber)" : "var(--lime)";
+          const rowCls = cycIds.has(o.numId) ? ' class="in-rtgs-cycle"' : "";
+          const bountyText = o.numBounty > 0 ? `${fmtInt(o.numBounty)} ugnot` : "0";
+          return `
+            <tr${rowCls}>
+              <td><button type="button" class="id-pick" data-ob-id="${o.numId}" title="Select ${safeText(o.id)} for CancelObligation">${safeText(o.id)}</button></td>
+              <td><span class="${modeCls}">${safeText(o.mode)}</span></td>
+              <td>${safeText(o.from)}</td>
+              <td>${safeText(o.to)}</td>
+              <td class="num" style="color:${amtCls};font-weight:600;">${fmtInt(o.numAmount)}</td>
+              <td class="num">${safeText(bountyText)}</td>
+              <td style="color:var(--muted);">${safeText(o.memo)}</td>
+            </tr>`;
+        }).join("") || `<tr><td colspan="7" style="color:var(--muted);">All obligations settled.</td></tr>`;
+
+        document.getElementById("epoch-count").textContent = `${d.epochs.length} epoch(s)`;
+        document.getElementById("epoch-rows").innerHTML = d.epochs.map(e => {
+          const modeCls = e.mode === "FLASH-RTGS" ? "tag-rtgs" : "tag-net";
+          const vaultHtml = e.vaultHref
+            ? `<a class="tbl-link" href="${safeText(e.vaultHref)}" target="_blank" rel="noreferrer">${safeText(e.vaultLabel)}</a>`
+            : safeText(e.vaultLabel);
+          return `
+            <tr>
+              <td><strong>${safeText(e.id)}</strong></td>
+              <td class="num">${safeText(e.height)}</td>
+              <td><span class="${modeCls}">${safeText(e.mode)}</span></td>
+              <td class="num">${fmtInt(e.grossNum)}</td>
+              <td class="num" style="color:var(--lime);font-weight:600;">${fmtInt(e.clearedNum)}</td>
+              <td class="num" style="color:var(--amber);">${fmtInt(e.paidNum)}</td>
+              <td class="num">${e.flashPrinNum > 0 ? fmtInt(e.flashPrinNum) : "0"}</td>
+              <td class="num">${e.flashFeeNum > 0 ? `${fmtInt(e.flashFeeNum)} ugnot` : "0"}</td>
+              <td class="num">${vaultHtml}</td>
+            </tr>`;
+        }).join("") || `<tr><td colspan="9" style="color:var(--muted);">No clearing epochs executed yet.</td></tr>`;
+      } catch (err) {
+        statusChip.textContent = "RPC ERROR";
+        setLog("RPC query error: " + (err?.message || String(err)), true);
+      }
+    }
+
+    async function connectAdenaWallet() {
+      if (!window.adena) {
+        setLog("ADENA NOT DETECTED // Install Adena from https://adena.app/ or use Copy gnokey CLI.", true);
+        return;
+      }
+      try {
+        const est = await window.adena.AddEstablish("Hypercycle Clearinghouse");
+        if (est?.status === "failure" && est?.type !== "ALREADY_CONNECTED") {
+          setLog("WALLET CONNECTION DECLINED // " + (est.message || est.type || "Rejected"), true);
+          return;
+        }
+        const acc = await window.adena.GetAccount();
+        if (acc?.status === "failure" || !acc?.data?.address) {
+          setLog("WALLET ACCOUNT ERROR // " + (acc?.message || "Unlock Adena on onyx-1 and retry."), true);
+          return;
+        }
+        connectedSigner = acc.data.address;
+        document.getElementById("wallet").textContent = `${connectedSigner.slice(0, 8)}...${connectedSigner.slice(-5)}`;
+        document.getElementById("btn-adena").textContent = "Adena Connected";
+        setLog("CONNECTED // " + connectedSigner);
+      } catch (err) {
+        setLog("WALLET ERROR // " + (err?.message || String(err)), true);
+      }
+    }
+
+    async function dispatchRealmTx(fnName, argsList, coinSend = "", gasWanted = DEFAULT_GAS_WANTED) {
+      if (!window.adena || !connectedSigner) {
+        setLog("SIGNER REQUIRED // Connect Adena on onyx-1 first, or click Copy gnokey CLI.", true);
+        return;
+      }
+      setLog(`BROADCASTING ${fnName}(${argsList.join(", ")})${coinSend ? ` [send=${coinSend}]` : ""}...`);
+      try {
+        const res = await window.adena.DoContract({
+          messages: [{
+            type: "/vm.m_call",
+            value: {
+              caller: connectedSigner,
+              send: coinSend,
+              pkg_path: PKG,
+              func: fnName,
+              args: argsList
+            }
+          }],
+          gasFee: DEFAULT_GAS_FEE,
+          gasWanted
+        });
+        if (res?.status === "failure") {
+          setLog(`TX FAILED (${fnName}) // ` + (res.message || res.type || JSON.stringify(res)), true);
+          return;
+        }
+        setLog(`TX BROADCAST (${fnName}) //\n` + JSON.stringify(res, null, 2));
+        setTimeout(syncClearinghouse, 3500);
+      } catch (err) {
+        setLog(`TX EXCEPTION (${fnName}) // ` + (err?.message || String(err)), true);
+      }
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-9999px";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (_) {
+        copied = false;
+      }
+      document.body.removeChild(area);
+      return copied;
+    }
+
+    function readValidatedEdgeInputs(credId, amtId, memoId, maxAmt = null) {
+      const cred = document.getElementById(credId).value.trim();
+      const amtRaw = document.getElementById(amtId).value.trim();
+      const memo = document.getElementById(memoId).value.trim();
+      const amt = Number(amtRaw);
+
+      if (!BECH32_G1_RE.test(cred)) {
+        setLog("INVALID CREDITOR // Enter a valid 40-character Gno Bech32 address starting with g1.", true);
+        return null;
+      }
+      if (connectedSigner && cred === connectedSigner) {
+        setLog("INVALID CREDITOR // Creditor cannot match connected debtor address (" + connectedSigner + ").", true);
+        return null;
+      }
+      if (!Number.isInteger(amt) || amt < 100 || (maxAmt !== null && amt > maxAmt)) {
+        const boundMsg = maxAmt !== null ? `between 100 and ${fmtInt(maxAmt)}` : ">= 100";
+        setLog(`INVALID AMOUNT // Obligation amount must be an integer ${boundMsg} ugnot.`, true);
+        return null;
+      }
+      if (memo.length > 120) {
+        setLog("INVALID MEMO // Invoice memo must be 120 characters or fewer.", true);
+        return null;
+      }
+      return { cred, amt, memo };
+    }
+
+    function escapeShellDoubleQuotes(s) {
+      return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]+/g, " ");
+    }
+
+    // Tab switching
+    document.getElementById("tab-net").addEventListener("click", () => {
+      document.getElementById("tab-net").classList.add("active");
+      document.getElementById("tab-flash").classList.remove("active");
+      document.getElementById("panel-net").classList.add("active");
+      document.getElementById("panel-flash").classList.remove("active");
+    });
+    document.getElementById("tab-flash").addEventListener("click", () => {
+      document.getElementById("tab-flash").classList.add("active");
+      document.getElementById("tab-net").classList.remove("active");
+      document.getElementById("panel-flash").classList.add("active");
+      document.getElementById("panel-net").classList.remove("active");
+    });
+
+    document.getElementById("in-rtgs-amt").addEventListener("input", updateRtgsBountyPreview);
+    document.getElementById("in-vault-id").addEventListener("input", updateFlashButtonLabel);
+
+    document.getElementById("ob-rows").addEventListener("click", ev => {
+      const btn = ev.target.closest(".id-pick");
+      if (!btn) return;
+      const picked = btn.getAttribute("data-ob-id");
+      if (picked) {
+        document.getElementById("in-ob-id").value = picked;
+        setLog(`SELECTED OBLIGATION #${picked} // Use CancelObligation on Tab 01 if you are the debtor or sponsor.`);
+      }
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", syncClearinghouse);
+    document.getElementById("btn-adena").addEventListener("click", connectAdenaWallet);
+
+    // Tab 01: Stage 1 NET Barter & Reserves
+    document.getElementById("btn-post").addEventListener("click", () => {
+      const parsed = readValidatedEdgeInputs("in-cred", "in-amt", "in-memo");
+      if (!parsed) return;
+      dispatchRealmTx("PostObligation", [parsed.cred, String(parsed.amt), parsed.memo], "", DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-settle").addEventListener("click", () => {
+      dispatchRealmTx("SettleCycles", [], "", DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-seed-net").addEventListener("click", () => {
+      dispatchRealmTx("SeedMultilateralGraph", [], "", DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-reserve").addEventListener("click", () => {
+      const resAmt = Number(document.getElementById("in-res").value.trim());
+      if (!Number.isInteger(resAmt) || resAmt <= 0) {
+        setLog("INVALID RESERVE // Reserve deposit must be a positive integer ugnot amount (> 0).", true);
+        return;
+      }
+      dispatchRealmTx("DepositReserve", [], `${resAmt}ugnot`, DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-withdraw").addEventListener("click", () => {
+      const resAmt = Number(document.getElementById("in-res").value.trim());
+      if (!Number.isInteger(resAmt) || resAmt <= 0) {
+        setLog("INVALID WITHDRAWAL // Reserve withdrawal must be a positive integer ugnot amount (> 0).", true);
+        return;
+      }
+      dispatchRealmTx("WithdrawReserve", [String(resAmt)], "", DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-cancel-ob").addEventListener("click", () => {
+      const obId = Number(document.getElementById("in-ob-id").value.trim());
+      if (!Number.isInteger(obId) || obId < 1) {
+        setLog("INVALID OBLIGATION ID // Enter a positive integer Obligation ID (>= 1).", true);
+        return;
+      }
+      dispatchRealmTx("CancelObligation", [String(obId)], "", DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-copy-cli").addEventListener("click", async () => {
+      const parsed = readValidatedEdgeInputs("in-cred", "in-amt", "in-memo");
+      if (!parsed) return;
+      const resAmt = Number(document.getElementById("in-res").value.trim());
+      const obId = Number(document.getElementById("in-ob-id").value.trim());
+      const safeMemo = escapeShellDoubleQuotes(parsed.memo);
+      const lines = [
+        `gnokey maketx call -pkgpath ${PKG} -func PostObligation -args "${parsed.cred}" -args "${parsed.amt}" -args "${safeMemo}" -gas-fee ${DEFAULT_GAS_FEE}ugnot -gas-wanted ${DEFAULT_GAS_WANTED} -broadcast -chainid onyx-1 -remote ${RPC} <your-key>`,
+        `gnokey maketx call -pkgpath ${PKG} -func SettleCycles -gas-fee ${DEFAULT_GAS_FEE}ugnot -gas-wanted ${DEFAULT_GAS_WANTED} -broadcast -chainid onyx-1 -remote ${RPC} <your-key>`
+      ];
+      if (Number.isInteger(resAmt) && resAmt > 0) {
+        lines.push(`gnokey maketx call -pkgpath ${PKG} -func DepositReserve -send "${resAmt}ugnot" -gas-fee ${DEFAULT_GAS_FEE}ugnot -gas-wanted ${DEFAULT_GAS_WANTED} -broadcast -chainid onyx-1 -remote ${RPC} <your-key>`);
+      }
+      if (Number.isInteger(obId) && obId >= 1) {
+        lines.push(`gnokey maketx call -pkgpath ${PKG} -func CancelObligation -args "${obId}" -gas-fee ${DEFAULT_GAS_FEE}ugnot -gas-wanted ${DEFAULT_GAS_WANTED} -broadcast -chainid onyx-1 -remote ${RPC} <your-key>`);
+      }
+      const combined = lines.join("\n");
+      const ok = await copyToClipboard(combined);
+      setLog((ok ? "COPIED TAB 01 CLI COMMANDS //\n" : "TAB 01 CLI COMMANDS READY //\n") + combined);
+    });
+
+    // Tab 02: Stage 2 RTGS Cycle & Continuum Flash Bridge
+    document.getElementById("btn-post-rtgs").addEventListener("click", () => {
+      const parsed = readValidatedEdgeInputs("in-rtgs-cred", "in-rtgs-amt", "in-rtgs-memo", MAX_FLASH_GAP);
+      if (!parsed) return;
+      const minFee = calcFlashMinFee(parsed.amt);
+      dispatchRealmTx("PostCashObligation", [parsed.cred, String(parsed.amt), parsed.memo], `${minFee}ugnot`, DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-copy-cli-rtgs").addEventListener("click", async () => {
+      const parsed = readValidatedEdgeInputs("in-rtgs-cred", "in-rtgs-amt", "in-rtgs-memo", MAX_FLASH_GAP);
+      if (!parsed) return;
+      const minFee = calcFlashMinFee(parsed.amt);
+      const safeMemo = escapeShellDoubleQuotes(parsed.memo);
+      const cmd = `gnokey maketx call -pkgpath ${PKG} -func PostCashObligation -args "${parsed.cred}" -args "${parsed.amt}" -args "${safeMemo}" -send "${minFee}ugnot" -gas-fee ${DEFAULT_GAS_FEE}ugnot -gas-wanted ${DEFAULT_GAS_WANTED} -broadcast -chainid onyx-1 -remote ${RPC} <your-key>`;
+      const ok = await copyToClipboard(cmd);
+      setLog((ok ? "COPIED INVOICE CLI //\n" : "INVOICE CLI READY //\n") + cmd);
+    });
+
+    document.getElementById("btn-seed-rtgs").addEventListener("click", () => {
+      dispatchRealmTx("SeedRTGSDeadlock", [], "5ugnot", DEFAULT_GAS_WANTED);
+    });
+
+    document.getElementById("btn-flash").addEventListener("click", () => {
+      const vaultId = Number(document.getElementById("in-vault-id").value.trim());
+      if (!Number.isInteger(vaultId) || vaultId < 1) {
+        setLog("INVALID VAULT ID // Enter a positive Continuum Vault ID (>= 1).", true);
+        return;
+      }
+      if (hasLoadedState && !detectedRtgsCycle) {
+        setLog("NO ACTIVE RTGS CYCLE // Click SeedRTGSDeadlock (5 ugnot) or post a closing RTGS leg first.", true);
+        return;
+      }
+      if (hasLoadedState && detectedRtgsCycle && !detectedRtgsCycle.feeReady) {
+        setLog(`INSUFFICIENT RTGS BOUNTY // Cycle has ${detectedRtgsCycle.availBounty} ugnot escrowed, needs >= ${detectedRtgsCycle.minFee} ugnot.`, true);
+        return;
+      }
+      dispatchRealmTx("FlashBridgeCycle", [String(vaultId)], "", FLASH_GAS_WANTED);
+    });
+
+    document.getElementById("btn-copy-cli-flash").addEventListener("click", async () => {
+      const vaultId = Number(document.getElementById("in-vault-id").value.trim());
+      if (!Number.isInteger(vaultId) || vaultId < 1) {
+        setLog("INVALID VAULT ID // Enter a positive Continuum Vault ID (>= 1).", true);
+        return;
+      }
+      const cmdSeed = `gnokey maketx call -pkgpath ${PKG} -func SeedRTGSDeadlock -send "5ugnot" -gas-fee ${DEFAULT_GAS_FEE}ugnot -gas-wanted ${DEFAULT_GAS_WANTED} -broadcast -chainid onyx-1 -remote ${RPC} <your-key>`;
+      const cmdBridge = `gnokey maketx call -pkgpath ${PKG} -func FlashBridgeCycle -args "${vaultId}" -gas-fee ${DEFAULT_GAS_FEE}ugnot -gas-wanted ${FLASH_GAS_WANTED} -broadcast -chainid onyx-1 -remote ${RPC} <your-key>`;
+      const combined = `${cmdSeed}\n${cmdBridge}`;
+      const ok = await copyToClipboard(combined);
+      setLog((ok ? "COPIED RTGS FLASH CLI COMMANDS //\n" : "RTGS FLASH CLI COMMANDS READY //\n") + combined);
+    });
+
+    updateRtgsBountyPreview();
+    updateFlashButtonLabel();
+    syncClearinghouse();
+  </script>
+</body>
+</html>
